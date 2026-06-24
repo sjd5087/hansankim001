@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 Guess Who Adventure!</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Jua & Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Confetti & Tone.js -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Jua', 'Poppins', sans-serif;
+            background: linear-gradient(to bottom, #aee1f9 0%, #ffffff 100%);
+            min-height: 100vh;
+            color: #555;
+            overflow-x: hidden;
+            user-select: none;
+            touch-action: manipulation;
+            position: relative;
+        }
+
+        .cute-title {
+            font-size: 4em;
+            color: #ff7f50; /* Coral */
+            text-shadow: 3px 3px 0px #fff, 0px 5px 15px rgba(255, 127, 80, 0.4);
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        .cute-subtitle {
+            color: #70a1ff;
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        .cute-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 6px solid #fff;
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(100, 150, 200, 0.15);
+            backdrop-filter: blur(5px);
+        }
+
+        .hint-box {
+            background: #f1f8ff;
+            border: 4px dashed #aee1f9;
+            border-radius: 30px;
+        }
+
+        .cute-btn {
+            background-color: #ffd93d; /* Yellow */
+            color: #ff6b81;
+            border: 4px solid #fff;
+            border-radius: 30px;
+            box-shadow: 0 8px 0px #f3ca20, 0 15px 20px rgba(0,0,0,0.1);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cute-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            background-color: #ffeaa7;
+        }
+
+        .cute-btn:active:not(:disabled) {
+            transform: translateY(8px);
+            box-shadow: 0 0px 0px #f3ca20, 0 0px 0px rgba(0,0,0,0);
+        }
+
+        .btn-correct {
+            background-color: #7bed9f !important; /* Mint */
+            color: #2ed573 !important;
+            box-shadow: 0 8px 0px #2ed573, 0 15px 20px rgba(0,0,0,0.1) !important;
+            animation: bounceSoft 0.5s;
+        }
+
+        .btn-wrong {
+            background-color: #ff7f50 !important; /* Coral */
+            color: white !important;
+            box-shadow: 0 8px 0px #ff6348, 0 15px 20px rgba(0,0,0,0.1) !important;
+        }
+
+        @keyframes bounceSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .shake-cute { animation: shakeCute 0.4s ease-in-out; }
+        @keyframes shakeCute {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            75% { transform: translateX(5px) rotate(2deg); }
+        }
+
+        .char-dance { animation: dance 0.5s ease-in-out infinite alternate; }
+        .char-surprised { animation: surprised 0.5s forwards; filter: grayscale(30%); }
+        @keyframes dance { 0% { transform: translateY(0) rotate(-10deg); } 100% { transform: translateY(-15px) rotate(10deg); } }
+        @keyframes surprised { 0% { transform: scale(1); } 50% { transform: scale(1.3) rotate(15deg); } 100% { transform: scale(1); } }
+
+        .status-pill {
+            background: white;
+            border-radius: 50px;
+            padding: 8px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-weight: bold;
+            color: #555;
+            border: 3px solid #f1f2f6;
+        }
+
+        .timer-container {
+            background: #f1f2f6;
+            border-radius: 50px;
+            height: 18px;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #7bed9f, #70a1ff);
+            border-radius: 50px;
+            transition: width 0.1s linear, background 0.3s;
+        }
+        
+        .timer-warning {
+            background: linear-gradient(90deg, #ff7f50, #ff6b81);
+            animation: pulseSoft 1s infinite;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hint-animate {
+            animation: popInCloud 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            transform: scale(0.5);
+            opacity: 0;
+            background: white;
+            border-radius: 20px;
+            padding: 10px 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px solid #f1f8ff;
+            color: #70a1ff;
+        }
+
+        @keyframes popInCloud {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .clouds { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 0; }
+        .cloud { position: absolute; background: white; border-radius: 100px; opacity: 0.6; filter: blur(1px); animation: floatCloud linear infinite; }
+        .cloud::before, .cloud::after { content: ''; position: absolute; background: white; border-radius: 50%; }
+        .cloud-1 { top: 15%; width: 120px; height: 40px; animation-duration: 35s; animation-delay: -5s; }
+        .cloud-1::before { width: 50px; height: 50px; top: -20px; left: 15px; }
+        .cloud-1::after { width: 40px; height: 40px; top: -10px; right: 15px; }
+        .cloud-2 { top: 40%; width: 150px; height: 50px; animation-duration: 45s; animation-delay: -20s; transform: scale(0.8); }
+        .cloud-2::before { width: 60px; height: 60px; top: -25px; left: 20px; }
+        .cloud-2::after { width: 50px; height: 50px; top: -15px; right: 20px; }
+        .cloud-3 { top: 70%; width: 100px; height: 35px; animation-duration: 25s; animation-delay: -10s; transform: scale(1.2); }
+        .cloud-3::before { width: 45px; height: 45px; top: -15px; left: 10px; }
+        .cloud-3::after { width: 35px; height: 35px; top: -5px; right: 10px; }
+        @keyframes floatCloud { 0% { transform: translateX(-150px); } 100% { transform: translateX(110vw); } }
+
+        .floating-score { position: absolute; font-size: 40px; color: #ff7f50; text-shadow: 2px 2px 0px #fff; pointer-events: none; z-index: 100; animation: floatUpScore 1s ease-out forwards; }
+        @keyframes floatUpScore { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 20% { transform: translateY(-20px) scale(1.1); opacity: 1; } 100% { transform: translateY(-60px) scale(1); opacity: 0; } }
+
+        .combo-pop { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 80px; color: #ffd93d; text-shadow: 3px 3px 0 #fff, 0 0 20px rgba(255,217,61,0.5); z-index: 50; pointer-events: none; opacity: 0; text-align: center; }
+        .combo-animate { animation: comboPopCute 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes comboPopCute { 0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.1) rotate(5deg); opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1) rotate(0deg); opacity: 0; } }
+
+        .badge-card { background: white; border: 4px solid #ffd93d; border-radius: 20px; padding: 10px 15px; width: 130px; display: flex; flex-direction: column; align-items: center; animation: popInCloud 0.6s; margin: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .toast-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background-color: rgba(34, 47, 62, 0.9); color: white; padding: 15px 30px; border-radius: 50px; font-size: 1.5rem; font-weight: bold; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: fadeUp 0.3s forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 20px) scale(0.8); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+        .hidden { display: none !important; }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div class="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+    </div>
+
+    <!-- Start Screen (Language Selection) -->
+    <div id="start-screen" class="fixed inset-0 flex flex-col items-center justify-center z-50 p-4">
+        <div class="text-7xl mb-4 float-anim">🌈</div>
+        <h1 id="ui-title" class="cute-title mb-4 text-center float-anim">
+            Guess Who<br>Adventure!
+        </h1>
+        <p id="ui-subtitle" class="text-2xl text-gray-500 mb-10 font-bold bg-white px-6 py-2 rounded-full shadow-sm text-center">
+            Choose your language / 언어를 선택하세요
+        </p>
+        
+        <div class="flex flex-col md:flex-row gap-4 w-full max-w-sm md:max-w-md">
+            <button onclick="startGame('en')" class="cute-btn py-4 px-6 w-full text-2xl font-bold flex items-center justify-center gap-3">
+                <span class="text-3xl">🇦🇺</span>
+                <span>English</span>
+            </button>
+            <button onclick="startGame('ko')" class="cute-btn py-4 px-6 w-full text-2xl font-bold flex items-center justify-center gap-3 bg-[#7bed9f] text-[#2ed573] shadow-[0_8px_0px_#2ed573]">
+                <span class="text-3xl">🇰🇷</span>
+                <span>한국어</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Layout -->
+    <div id="game-screen" class="max-w-4xl w-full mx-auto hidden flex flex-col gap-4 relative z-10">
+        
+        <div id="combo-display" class="combo-pop font-bold"></div>
+
+        <!-- Top Status Bar -->
+        <div class="flex flex-col gap-2 w-full">
+            <div class="flex justify-between items-center px-2">
+                <div class="status-pill flex items-center gap-2 text-2xl text-[#ff7f50]">
+                    ⭐ <span id="score-text">0</span>
+                </div>
+                <div class="status-pill flex items-center gap-2 text-2xl text-[#70a1ff]">
+                    💖 <span id="question-tracker">1 / 22</span>
+                </div>
+            </div>
+            <!-- Timer Bar -->
+            <div class="timer-container">
+                <div id="timer-bar" class="timer-bar"></div>
+            </div>
+            <!-- Mission Banner -->
+            <div id="ui-mission" class="text-center mt-2 text-gray-500 font-bold text-sm bg-white/50 inline-block px-4 py-1 rounded-full self-center">
+                Mission: Read carefully and guess right! 🕵️‍♀️
+            </div>
+        </div>
+
+        <!-- Main Question Area -->
+        <div id="board-container" class="cute-card p-6 md:p-10 flex flex-col items-center relative transition-transform">
+            
+            <div id="main-character" class="text-7xl mb-2 transition-transform">🐱</div>
+
+            <h2 id="ui-who" class="text-4xl md:text-5xl mb-6 text-center cute-subtitle font-bold">
+                🤔 WHO IS THIS?
+            </h2>
+            
+            <div id="hints-container" class="hint-box w-full flex flex-col gap-4 min-h-[220px] justify-center items-center p-6">
+                <!-- Hints injected here -->
+            </div>
+
+            <!-- Feedback Message -->
+            <div id="feedback-msg" class="absolute inset-0 flex flex-col items-center justify-center text-4xl md:text-5xl font-bold hidden bg-white/80 backdrop-blur-sm rounded-[34px] z-20 text-[#2ed573] text-center">
+            </div>
+        </div>
+
+        <!-- Options Grid -->
+        <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pb-6">
+            <!-- Buttons injected here -->
+        </div>
+
+        <!-- Next Button -->
+        <div class="flex justify-center h-20">
+            <button id="next-btn" onclick="nextQuestion()" class="cute-btn bg-[#70a1ff] text-white text-2xl py-3 px-10 hidden w-full md:w-auto shadow-[0_8px_0px_#5352ed]">
+                NEXT ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="fixed inset-0 flex flex-col items-center justify-center z-50 p-4 hidden overflow-y-auto">
+        <div class="text-8xl mb-4 float-anim mt-10">🎉</div>
+        <h1 id="ui-win" class="cute-title text-[#7bed9f] mb-2 text-center float-anim" style="text-shadow: 3px 3px 0 #fff;">YOU WIN!</h1>
+        <h2 id="ui-awesome" class="text-2xl md:text-4xl text-[#ff7f50] mb-6 font-bold bg-white px-8 py-3 rounded-full shadow-md text-center">You are Awesome! 🌟</h2>
+        
+        <div class="cute-card p-8 mb-6 text-center w-full max-w-sm">
+            <div id="ui-finalScore" class="text-2xl text-gray-500 mb-2 font-bold">Final Score</div>
+            <div id="final-score" class="text-6xl text-[#ffd93d] mb-4 font-bold" style="text-shadow: 2px 2px 0 #fff;">0</div>
+            
+            <div id="ui-badges" class="text-xl text-gray-500 font-bold mb-2">YOUR BADGES</div>
+            <div id="badges-container" class="flex justify-center gap-2 flex-wrap">
+                <!-- Badges go here -->
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3 w-full max-w-sm pb-10">
+            <button id="ui-share" onclick="shareResult()" class="cute-btn bg-[#ffd93d] py-4 px-12 text-xl md:text-2xl font-bold w-full text-white" style="-webkit-text-stroke: 1px #e1b12c;">
+                SHARE RESULT 📢
+            </button>
+            <button id="ui-playAgain" onclick="location.reload()" class="cute-btn bg-[#70a1ff] text-white py-4 px-12 text-xl md:text-2xl font-bold w-full shadow-[0_8px_0px_#5352ed]">
+                PLAY AGAIN 🔄
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast-msg hidden">Results copied! 📋</div>
+
+    <script>
+        let audioInit = false;
+        const synthHover = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 } }).toDestination();
+        const synthCorrect = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" } }).toDestination();
+        const synthWrong = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 2 }).toDestination();
+        const synthNext = new Tone.Synth({ oscillator: { type: "sine" } }).toDestination();
+        const synthTick = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.01, decay: 0.05, sustain: 0 } }).toDestination();
+
+        synthHover.volume.value = -10;
+        synthWrong.volume.value = -10;
+        synthCorrect.volume.value = -10;
+        synthTick.volume.value = -25;
+
+        async function initAudio() {
+            if (!audioInit) {
+                await Tone.start();
+                audioInit = true;
+            }
+        }
+
+        function playSound(type) {
+            if (!audioInit) return;
+            switch(type) {
+                case 'hover': synthHover.triggerAttackRelease("C6", "32n"); break;
+                case 'correct': synthCorrect.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n"); break;
+                case 'wrong': synthWrong.triggerAttackRelease("C2", "8n"); break;
+                case 'next': synthNext.triggerAttackRelease("G5", "16n"); break;
+                case 'win': synthCorrect.triggerAttackRelease(["C4", "E4", "G4", "C5", "E5", "G5"], "2n"); break;
+                case 'tick': synthTick.triggerAttackRelease("E6", "64n"); break;
+            }
+        }
+
+        // 언어 관련 텍스트 데이터 딕셔너리
+        const uiText = {
+            en: {
+                mission: "Mission: Read carefully and guess right! 🕵️‍♀️",
+                who: "🤔 WHO IS THIS?",
+                next: "NEXT ➔",
+                win: "YOU WIN!",
+                awesome: "You are Awesome! 🌟",
+                finalScore: "Final Score",
+                badges: "YOUR BADGES",
+                share: "SHARE RESULT 📢",
+                playAgain: "PLAY AGAIN 🔄",
+                correctMsg: "Correct! 🎉",
+                timeBonusMsg: "Time Bonus",
+                tryAgainMsg: "Try again! 💦",
+                toastSuccess: "Results copied to clipboard! 📋",
+                toastFail: "Failed to copy 😢",
+                badgeNames: { perfect: "Perfect Star", speed: "Speed Master", combo: "Combo King", effort: "Good Effort" }
+            },
+            ko: {
+                mission: "미션: 힌트를 잘 읽고 정답을 맞춰보세요! 🕵️‍♀️",
+                who: "🤔 이 친구는 누구일까요?",
+                next: "다음 친구 ➔",
+                win: "축하해요!",
+                awesome: "정말 대단해요! 🌟",
+                finalScore: "최종 점수",
+                badges: "획득한 배지",
+                share: "결과 공유하기 📢",
+                playAgain: "다시하기 🔄",
+                correctMsg: "정답입니다! 🎉",
+                timeBonusMsg: "시간 보너스",
+                tryAgainMsg: "다시 생각해봐요! 💦",
+                toastSuccess: "결과가 복사되었습니다! 📋",
+                toastFail: "복사에 실패했습니다 😢",
+                badgeNames: { perfect: "퍼펙트 스타", speed: "스피드 마스터", combo: "콤보 마스터", effort: "멋진 도전" }
+            }
+        };
+
+        let currentLang = 'en';
+
+        const originalQuestions = [
+            {
+                answerEn: "Kim Si yun", answerKo: "김시윤",
+                hintsEn: ["🍗 Food: Chicken", "🐍 Animal: Snake", "⚾ Person: No Si hwan"],
+                hintsKo: ["🍗 음식: 치킨", "🐍 동물: 뱀", "⚾ 사람: 노시환"],
+                optionsEn: ["Kim Si yun", "Hwang Seung jun", "LEO", "Roy"],
+                optionsKo: ["김시윤", "황승준", "레오", "로이"]
+            },
+            {
+                answerEn: "Hwang Seung jun", answerKo: "황승준",
+                hintsEn: ["⚽ Person: Son Heung min", "🥩 Food: Steak", "🦖 Movie: Godzilla"],
+                hintsKo: ["⚽ 사람: 손흥민", "🥩 음식: 스테이크", "🦖 영화: 고질라"],
+                optionsEn: ["Andrew", "Hwang Seung jun", "Park Si jun", "Joshua"],
+                optionsKo: ["앤드류", "황승준", "박시준", "조슈아"]
+            },
+            {
+                answerEn: "Lee Hae eun", answerKo: "이해은",
+                hintsEn: ["🐱 Animal: Cat", "⚽ Person: Son Heung min", "🥬 Food: Kimchi"],
+                hintsKo: ["🐱 동물: 고양이", "⚽ 사람: 손흥민", "🥬 음식: 김치"],
+                optionsEn: ["Suzie Moon", "Lee Hae eun", "Chloe", "Anaya"],
+                optionsKo: ["문수지", "이해은", "클로이", "아나야"]
+            },
+            {
+                answerEn: "Park Jun seo", answerKo: "박준서",
+                hintsEn: ["🐶 Animal: Puppy", "🍝 Food: Pasta", "🐢 Book: Tortoise and Hare"],
+                hintsKo: ["🐶 동물: 강아지", "🍝 음식: 파스타", "🐢 책: 토끼와 거북이"],
+                optionsEn: ["Park Doha", "Park Jun seo", "Andrew", "LEO"],
+                optionsKo: ["박도하", "박준서", "앤드류", "레오"]
+            },
+            {
+                answerEn: "Park Si jun", answerKo: "박시준",
+                hintsEn: ["🧙‍♂️ Book: Harry Potter", "🍲 Food: Gukbap", "🦭 Animal: Seal"],
+                hintsKo: ["🧙‍♂️ 책: 해리포터", "🍲 음식: 국밥", "🦭 동물: 물개"],
+                optionsEn: ["Park Si jun", "Joshua", "Roy", "Mahillan"],
+                optionsKo: ["박시준", "조슈아", "로이", "마힐란"]
+            },
+            {
+                answerEn: "Suzie Moon", answerKo: "문수지",
+                hintsEn: ["🐱 Animal: Cat", "🍲 Food: Malatang", "🎤 Person: JENNIE"],
+                hintsKo: ["🐱 동물: 고양이", "🍲 음식: 마라탕", "🎤 사람: 제니"],
+                optionsEn: ["Bae sohye", "Sophia", "Suzie Moon", "Zoe"],
+                optionsKo: ["배소혜", "소피아", "문수지", "조이"]
+            },
+            {
+                answerEn: "Park Doha", answerKo: "박도하",
+                hintsEn: ["🐶 Animal: Dog", "🍜 Food: Jajangmyeon", "🎤 Person: An Yujin"],
+                hintsKo: ["🐶 동물: 강아지", "🍜 음식: 짜장면", "🎤 사람: 안유진"],
+                optionsEn: ["Park Doha", "Park Jun seo", "Kim Si yun", "Anh"],
+                optionsKo: ["박도하", "박준서", "김시윤", "안(Anh)"]
+            },
+            {
+                answerEn: "Bae sohye", answerKo: "배소혜",
+                hintsEn: ["🐰 Animal: Rabbit", "🍦 Food: Ice cream", "🎬 Movie: Totoro"],
+                hintsKo: ["🐰 동물: 토끼", "🍦 음식: 아이스크림", "🎬 영화: 토토로"],
+                optionsEn: ["Chloe", "Bae sohye", "Layla", "Sarah"],
+                optionsKo: ["클로이", "배소혜", "레일라", "사라"]
+            },
+            {
+                answerEn: "Andrew", answerKo: "앤드류",
+                hintsEn: ["🍜 Food: Ramen", "🐶 Animal: Dog", "⚽ Person: Messi"],
+                hintsKo: ["🍜 음식: 라면", "🐶 동물: 강아지", "⚽ 사람: 메시"],
+                optionsEn: ["LEO", "Andrew", "Joshua", "Roy"],
+                optionsKo: ["레오", "앤드류", "조슈아", "로이"]
+            },
+            {
+                answerEn: "Chloe", answerKo: "클로이",
+                hintsEn: ["🥤 Drink: Cola", "🍟 Food: Fries", "🎬 Movie: Hoppers"],
+                hintsKo: ["🥤 음료: 콜라", "🍟 음식: 감자튀김", "🎬 영화: 하퍼스"],
+                optionsEn: ["Chloe", "Chloe Song", "Anaya", "Eliya"],
+                optionsKo: ["클로이", "클로이 송", "아나야", "엘리야"]
+            },
+            {
+                answerEn: "Anaya", answerKo: "아나야",
+                hintsEn: ["🐶 Animal: Dog", "🍗 Food: Fried chicken", "🎤 Singer: Katseye"],
+                hintsKo: ["🐶 동물: 강아지", "🍗 음식: 프라이드 치킨", "🎤 가수: 캣츠아이"],
+                optionsEn: ["Sarah", "Layla", "Eliya", "Anaya"],
+                optionsKo: ["사라", "레일라", "엘리야", "아나야"]
+            },
+            {
+                answerEn: "Chloe Song", answerKo: "클로이 송",
+                hintsEn: ["🐱 Animal: Cat", "🍜 Food: Ramen", "🎤 Person: Hatsune Miku"],
+                hintsKo: ["🐱 동물: 고양이", "🍜 음식: 라면", "🎤 사람: 하츠네 미쿠"],
+                optionsEn: ["Chloe", "Chloe Song", "Suzie Moon", "Anh"],
+                optionsKo: ["클로이", "클로이 송", "문수지", "안(Anh)"]
+            },
+            {
+                answerEn: "Anh", answerKo: "안(Anh)",
+                hintsEn: ["🐱 Animal: Cat", "🥟 Food: Won ton", "📖 Book: Doraemon"],
+                hintsKo: ["🐱 동물: 고양이", "🥟 음식: 완탕", "📖 책: 도라에몽"],
+                optionsEn: ["Anh", "Sophia", "Zoe", "Lee Hae eun"],
+                optionsKo: ["안(Anh)", "소피아", "조이", "이해은"]
+            },
+            {
+                answerEn: "Eliya", answerKo: "엘리야",
+                hintsEn: ["🐶 Animal: Dog", "🎤 Person: Katseye", "🥘 Food: Tteokbokki"],
+                hintsKo: ["🐶 동물: 강아지", "🎤 사람: 캣츠아이", "🥘 음식: 떡볶이"],
+                optionsEn: ["Layla", "Sarah", "Eliya", "Anaya"],
+                optionsKo: ["레일라", "사라", "엘리야", "아나야"]
+            },
+            {
+                answerEn: "LEO", answerKo: "레오",
+                hintsEn: ["⚽ Person: Messi", "🍟 Food: Chips", "🥤 Drink: Cola"],
+                hintsKo: ["⚽ 사람: 메시", "🍟 음식: 감자칩", "🥤 음료: 콜라"],
+                optionsEn: ["Andrew", "LEO", "Joshua", "Roy"],
+                optionsKo: ["앤드류", "레오", "조슈아", "로이"]
+            },
+            {
+                answerEn: "Joshua", answerKo: "조슈아",
+                hintsEn: ["🍜 Food: Ramen", "🕹️ Game: Brawl Stars", "🍣 Food: Sashimi"],
+                hintsKo: ["🍜 음식: 라면", "🕹️ 게임: 브롤스타즈", "🍣 음식: 생선회"],
+                optionsEn: ["Joshua", "Roy", "Andrew", "Park Si jun"],
+                optionsKo: ["조슈아", "로이", "앤드류", "박시준"]
+            },
+            {
+                answerEn: "Mahillan", answerKo: "마힐란",
+                hintsEn: ["🐘 Animal: Elephant", "🍰 Food: Lava Cake", "🕺 Person: Michael Jackson"],
+                hintsKo: ["🐘 동물: 코끼리", "🍰 음식: 라바 케이크", "🕺 사람: 마이클 잭슨"],
+                optionsEn: ["Mahillan", "LEO", "Hwang Seung jun", "Kim Si yun"],
+                optionsKo: ["마힐란", "레오", "황승준", "김시윤"]
+            },
+            {
+                answerEn: "Layla", answerKo: "레일라",
+                hintsEn: ["🐶 Animal: Dog", "🎤 Person: Katseye", "🍝 Food: Spaghetti"],
+                hintsKo: ["🐶 동물: 강아지", "🎤 사람: 캣츠아이", "🍝 음식: 스파게티"],
+                optionsEn: ["Sarah", "Eliya", "Anaya", "Layla"],
+                optionsKo: ["사라", "엘리야", "아나야", "레일라"]
+            },
+            {
+                answerEn: "Sophia", answerKo: "소피아",
+                hintsEn: ["🐱 Animal: Cat", "🍣 Food: Sushi", "🎮 Game: Roblox"],
+                hintsKo: ["🐱 동물: 고양이", "🍣 음식: 스시", "🎮 게임: 로블록스"],
+                optionsEn: ["Suzie Moon", "Chloe Song", "Sophia", "Anh"],
+                optionsKo: ["문수지", "클로이 송", "소피아", "안(Anh)"]
+            },
+            {
+                answerEn: "Zoe", answerKo: "조이",
+                hintsEn: ["🐶 Animal: Puppy", "🍝 Food: Meatballs", "🎤 Singer: Taylor Swift"],
+                hintsKo: ["🐶 동물: 강아지", "🍝 음식: 미트볼", "🎤 가수: 테일러 스위프트"],
+                optionsEn: ["Zoe", "Bae sohye", "Chloe", "Sarah"],
+                optionsKo: ["조이", "배소혜", "클로이", "사라"]
+            },
+            {
+                answerEn: "Sarah", answerKo: "사라",
+                hintsEn: ["🐰 Animal: Bunny", "🎤 Person: Katseye", "⚽ Sport: Soccer"],
+                hintsKo: ["🐰 동물: 토끼", "🎤 사람: 캣츠아이", "⚽ 스포츠: 축구"],
+                optionsEn: ["Layla", "Anaya", "Sarah", "Eliya"],
+                optionsKo: ["레일라", "아나야", "사라", "엘리야"]
+            },
+            {
+                answerEn: "Roy", answerKo: "로이",
+                hintsEn: ["🍜 Food: Ramen", "🕹️ Game: Brawl Stars", "🎮 Hobby: Gaming"],
+                hintsKo: ["🍜 음식: 라면", "🕹️ 게임: 브롤스타즈", "🎮 취미: 게임"],
+                optionsEn: ["Andrew", "Joshua", "LEO", "Roy"],
+                optionsKo: ["앤드류", "조슈아", "레오", "로이"]
+            }
+        ];
+
+        let questions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let combo = 0;
+        let answered = false;
+        let timeLeft = 100;
+        let timerInterval;
+        let hintTimeouts = [];
+
+        let maxCombo = 0;
+        let questionResults = [];
+        let totalTimeSpent = 0;
+        let questionStartTime = 0;
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function setLanguageUI() {
+            const t = uiText[currentLang];
+            document.getElementById('ui-mission').textContent = t.mission;
+            document.getElementById('ui-who').textContent = t.who;
+            document.getElementById('next-btn').innerHTML = t.next;
+            document.getElementById('ui-win').textContent = t.win;
+            document.getElementById('ui-awesome').textContent = t.awesome;
+            document.getElementById('ui-finalScore').textContent = t.finalScore;
+            document.getElementById('ui-badges').textContent = t.badges;
+            document.getElementById('ui-share').innerHTML = t.share;
+            document.getElementById('ui-playAgain').innerHTML = t.playAgain;
+        }
+
+        function startGame(lang) {
+            currentLang = lang;
+            setLanguageUI();
+            
+            initAudio().then(() => {
+                playSound('win');
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                questions = shuffle([...originalQuestions]);
+                currentIdx = 0;
+                score = 0;
+                combo = 0;
+                maxCombo = 0;
+                questionResults = [];
+                totalTimeSpent = 0;
+                updateScoreBoard();
+                loadStage();
+            });
+        }
+
+        function loadStage() {
+            answered = false;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-msg').classList.add('hidden');
+            document.getElementById('question-tracker').textContent = `${currentIdx + 1} / ${questions.length}`;
+            
+            const charEl = document.getElementById('main-character');
+            charEl.className = 'text-7xl mb-2 transition-transform'; 
+
+            timeLeft = 100;
+            questionStartTime = Date.now();
+            const timerBar = document.getElementById('timer-bar');
+            timerBar.style.width = '100%';
+            timerBar.classList.remove('timer-warning');
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                if(!answered && timeLeft > 0) {
+                    timeLeft -= 1;
+                    timerBar.style.width = `${timeLeft}%`;
+                    
+                    if(timeLeft === 30) {
+                        timerBar.classList.add('timer-warning');
+                        playSound('tick');
+                    } else if (timeLeft < 30 && timeLeft > 0 && timeLeft % 10 === 0) {
+                        playSound('tick');
+                    }
+
+                    if(timeLeft <= 0) {
+                        timeLeft = 0;
+                        timerBar.style.width = `0%`;
+                        forceWrongAnswer();
+                    }
+                }
+            }, 100);
+
+            const currentQ = questions[currentIdx];
+            const hintsContainer = document.getElementById('hints-container');
+            hintsContainer.innerHTML = '';
+            hintTimeouts.forEach(clearTimeout);
+            hintTimeouts = [];
+
+            // 언어에 맞는 힌트 가져오기
+            const activeHints = currentLang === 'en' ? currentQ.hintsEn : currentQ.hintsKo;
+
+            activeHints.forEach((hint, i) => {
+                const timeoutId = setTimeout(() => {
+                    if(!answered) playSound('hover');
+                    const hintEl = document.createElement('div');
+                    hintEl.className = 'text-2xl md:text-3xl font-bold hint-animate';
+                    hintEl.textContent = hint;
+                    hintsContainer.appendChild(hintEl);
+                }, i * 2000);
+                hintTimeouts.push(timeoutId);
+            });
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // 언어에 맞는 옵션 가져오기 및 섞기
+            const activeOptions = currentLang === 'en' ? currentQ.optionsEn : currentQ.optionsKo;
+            const shuffledOptions = shuffle([...activeOptions]);
+
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'cute-btn py-5 px-4 tracking-wide';
+                btn.textContent = opt;
+                btn.onclick = (e) => checkAnswer(opt, btn, e);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function showAllHintsImmediately() {
+            hintTimeouts.forEach(clearTimeout);
+            hintTimeouts = [];
+            const hintsDisplay = document.getElementById('hints-container');
+            hintsDisplay.innerHTML = ''; 
+            const activeHints = currentLang === 'en' ? questions[currentIdx].hintsEn : questions[currentIdx].hintsKo;
+            
+            activeHints.forEach(hint => {
+                const hintDiv = document.createElement('div');
+                hintDiv.className = 'text-2xl md:text-3xl font-bold bg-white rounded-2xl px-5 py-2 shadow-sm border-2 border-[#f1f8ff] text-[#70a1ff]';
+                hintDiv.textContent = hint;
+                hintsDisplay.appendChild(hintDiv);
+            });
+        }
+
+        function forceWrongAnswer() {
+            if(answered) return;
+            const allBtns = document.querySelectorAll('#options-container button');
+            if(allBtns.length > 0) checkAnswer(null, null, null);
+        }
+
+        function checkAnswer(selected, btn, event) {
+            if (answered) return;
+
+            const t = uiText[currentLang];
+            const correctOpt = currentLang === 'en' ? questions[currentIdx].answerEn : questions[currentIdx].answerKo;
+            const feedbackMsg = document.getElementById('feedback-msg');
+            const allBtns = document.querySelectorAll('#options-container button');
+            const comboDisplay = document.getElementById('combo-display');
+            const boardContainer = document.getElementById('board-container');
+            const charEl = document.getElementById('main-character');
+
+            const timeSpent = (Date.now() - questionStartTime) / 1000;
+            totalTimeSpent += timeSpent;
+
+            if (selected === correctOpt) {
+                answered = true;
+                clearInterval(timerInterval);
+                questionResults.push(true);
+
+                allBtns.forEach(b => {
+                    b.style.pointerEvents = 'none';
+                    if(b.textContent !== correctOpt) b.style.opacity = '0.4';
+                });
+
+                playSound('correct');
+                if(btn) btn.classList.add('btn-correct');
+                
+                charEl.classList.add('char-dance');
+                showAllHintsImmediately();
+                
+                combo++;
+                if(combo > maxCombo) maxCombo = combo;
+
+                const basePoints = 500;
+                const timeBonus = Math.floor(timeLeft) * 5;
+                const comboBonus = (combo - 1) * 200;
+                const pointsEarned = basePoints + timeBonus + comboBonus;
+                
+                score += pointsEarned;
+                
+                if(event) showFloatingScore(event.clientX, event.clientY, `+${pointsEarned} ✨`);
+
+                if(combo > 1) {
+                    comboDisplay.textContent = `🔥 ${combo} COMBO!`;
+                    comboDisplay.classList.remove('combo-animate');
+                    void comboDisplay.offsetWidth;
+                    comboDisplay.classList.add('combo-animate');
+
+                    confetti({ particleCount: 80, spread: 100, origin: { y: 0.6 }, colors: ['#ff4757', '#ffa502', '#ff7f50'] });
+                } else {
+                    confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 }, shapes: ['star'], colors: ['#FFE400', '#FFBD00', '#E89400', '#FFCA28', '#FFD54F'] });
+                }
+
+                updateScoreBoard();
+                
+                feedbackMsg.innerHTML = `<div class="text-center drop-shadow-md">${t.correctMsg}</div>`;
+                if(timeBonus > 0) {
+                    feedbackMsg.innerHTML += `<div class="text-2xl text-[#ff7f50] mt-2 bg-white/90 px-4 py-1 rounded-full shadow-sm">${t.timeBonusMsg} +${timeBonus}</div>`;
+                }
+                feedbackMsg.classList.remove('hidden');
+
+                setTimeout(() => { document.getElementById('next-btn').classList.remove('hidden'); }, 1000);
+
+            } else {
+                playSound('wrong');
+                combo = 0;
+                
+                charEl.classList.add('char-surprised');
+                
+                const penalty = 200;
+                score -= penalty;
+                if (score < 0) score = 0; 
+                
+                updateScoreBoard();
+                
+                if(event) showFloatingScore(event.clientX, event.clientY, `Oops! -${penalty}`, true);
+                
+                if(btn) btn.classList.add('btn-wrong');
+                boardContainer.classList.add('shake-cute');
+                
+                feedbackMsg.innerHTML = `<div class="text-[#ff7f50] drop-shadow-md">${t.tryAgainMsg}</div>`;
+                feedbackMsg.classList.remove('hidden');
+
+                allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+                setTimeout(() => {
+                    boardContainer.classList.remove('shake-cute');
+                    charEl.classList.remove('char-surprised');
+                    if(btn) {
+                        btn.classList.remove('btn-wrong');
+                        btn.style.opacity = '0.3'; 
+                    }
+                    
+                    feedbackMsg.classList.add('hidden');
+                    
+                    allBtns.forEach(b => {
+                        if(b.style.opacity !== '0.3') {
+                            b.style.pointerEvents = 'auto';
+                        }
+                    });
+                }, 800);
+            }
+        }
+
+        function showFloatingScore(x, y, text, isPenalty = false) {
+            const floatEl = document.createElement('div');
+            floatEl.className = 'floating-score';
+            floatEl.textContent = text;
+            if (isPenalty) floatEl.style.color = '#ff6b81';
+            
+            floatEl.style.left = `${x - 40}px`;
+            floatEl.style.top = `${y - 40}px`;
+            
+            document.body.appendChild(floatEl);
+            setTimeout(() => { floatEl.remove(); }, 1000);
+        }
+
+        function updateScoreBoard() {
+            const scoreEl = document.getElementById('score-text');
+            scoreEl.style.transform = 'scale(1.2)';
+            scoreEl.textContent = score;
+            setTimeout(() => { scoreEl.style.transform = 'scale(1)'; }, 200);
+        }
+
+        function nextQuestion() {
+            playSound('next');
+            currentIdx++;
+            
+            if (currentIdx >= questions.length) {
+                showEndScreen();
+            } else {
+                loadStage();
+            }
+        }
+
+        function showEndScreen() {
+            playSound('win');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            const badgesContainer = document.getElementById('badges-container');
+            badgesContainer.innerHTML = '';
+            const isPerfect = questionResults.length === questions.length && questionResults.every(v => v === true);
+            const avgTime = totalTimeSpent / questions.length;
+            const t = uiText[currentLang].badgeNames;
+            
+            if(isPerfect) createBadge(badgesContainer, '🏆', t.perfect);
+            if(avgTime < 5) createBadge(badgesContainer, '⚡', t.speed);
+            if(maxCombo >= 5) createBadge(badgesContainer, '🔥', t.combo);
+            if(!isPerfect && avgTime >= 5 && maxCombo < 5) createBadge(badgesContainer, '🌟', t.effort);
+
+            let currentDisplayScore = 0;
+            const targetScore = score;
+            const duration = 2000;
+            const fps = 30;
+            const increment = targetScore / (duration / (1000 / fps));
+            
+            const scoreTimer = setInterval(() => {
+                currentDisplayScore += increment;
+                if(currentDisplayScore >= targetScore) {
+                    currentDisplayScore = targetScore;
+                    clearInterval(scoreTimer);
+                }
+                document.getElementById('final-score').textContent = Math.floor(currentDisplayScore);
+            }, 1000 / fps);
+
+            const endDuration = 10 * 1000;
+            const animationEnd = Date.now() + endDuration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                const particleCount = 50 * (timeLeft / endDuration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }, colors: ['#aee1f9', '#ffd93d', '#ff8b94', '#a8e6cf'] }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }, colors: ['#aee1f9', '#ffd93d', '#ff8b94', '#a8e6cf'] }));
+            }, 250);
+        }
+
+        function createBadge(container, icon, text) {
+            const badge = document.createElement('div');
+            badge.className = 'badge-card';
+            badge.innerHTML = `<div class="text-4xl mb-2">${icon}</div><div class="text-sm font-bold text-[#ff7f50] text-center">${text}</div>`;
+            container.appendChild(badge);
+        }
+
+        function shareResult() {
+            playSound('hover');
+            
+            let badgeText = "";
+            const badges = document.querySelectorAll('.badge-card');
+            if(badges.length > 0) {
+                let badgeNames = [];
+                badges.forEach(b => {
+                    const icon = b.querySelector('.text-4xl').textContent;
+                    const name = b.querySelector('.text-sm').textContent;
+                    badgeNames.push(`${icon} ${name}`);
+                });
+                badgeText = currentLang === 'en' ? `\n🏆 Badges: ${badgeNames.join(', ')}` : `\n🏆 획득 배지: ${badgeNames.join(', ')}`;
+            }
+
+            const shareText = currentLang === 'en' 
+                ? `🌈 My Guess Who Adventure!\n⭐ Score: ${score}${badgeText}\nCan you beat my score?`
+                : `🌈 나의 친구 맞추기 어드벤처!\n⭐ 점수: ${score}${badgeText}\n내 점수를 깰 수 있을까?`;
+
+            if (navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
+                navigator.share({
+                    title: 'Guess Who Adventure',
+                    text: shareText,
+                }).catch(err => {
+                    fallbackCopy(shareText);
+                });
+            } else {
+                fallbackCopy(shareText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            const t = uiText[currentLang];
+            try {
+                document.execCommand('copy');
+                showToast(t.toastSuccess);
+            } catch (err) {
+                showToast(t.toastFail);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+        }
+    </script>
+</body>
+</html>
